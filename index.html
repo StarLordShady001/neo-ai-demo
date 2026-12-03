@@ -237,16 +237,16 @@ const ICON = {
 
 // Sample catalog: Neomoto's real products, photos and HSN codes replace these at setup.
 const PRODUCTS = [
-  {id:"seat", name:"Premium PU leather seat covers", desc:"Full set for 5 seats, custom fit, 1-year warranty", price:4499, emoji:"💺", bg:"#fde7d9", hsn:"8708", model:true},
-  {id:"mats", name:"7D floor mats", desc:"Waterproof, custom fit, easy to wash", price:2199, emoji:"🚘", bg:"#e3ecfb", hsn:"4016", model:true},
-  {id:"cam", name:"Full HD dashcam", desc:"1080p, night vision, loop recording", price:3299, emoji:"📹", bg:"#ece4fb", hsn:"8525"},
-  {id:"vac", name:"Portable car vacuum", desc:"Cordless, strong suction, USB-C charging", price:1799, emoji:"🌪️", bg:"#e0f4ef", hsn:"8508"},
-  {id:"phone", name:"Magnetic phone holder", desc:"Dashboard or AC vent, fits all phones", price:599, emoji:"📱", bg:"#fff1cc", hsn:"8708"},
-  {id:"kit", name:"Microfiber cleaning kit", desc:"6 cloths, sponge and detailing brush", price:499, emoji:"🧽", bg:"#fbe3ea", hsn:"6307"},
-  {id:"fresh", name:"Car air freshener", desc:"Long-lasting, sandalwood fragrance", price:349, emoji:"🌿", bg:"#e6f5dc", hsn:"3307"}
+  {id:"seat", name:"Bike seat cover", desc:"Waterproof, anti-slip, cut for your bike model", price:899, emoji:"🏍️", bg:"#fde7d9", hsn:"8714", model:true},
+  {id:"guard", name:"Crash guard", desc:"Powder-coated steel, bolt-on fit for your bike model", price:2499, emoji:"🛡️", bg:"#e3ecfb", hsn:"8714", model:true},
+  {id:"fog", name:"LED fog lights (pair)", desc:"High and low beam, waterproof, with wiring kit", price:1899, emoji:"💡", bg:"#ece4fb", hsn:"8512"},
+  {id:"tank", name:"Magnetic tank bag", desc:"Holds a phone, wallet and documents, rain cover included", price:1499, emoji:"🎒", bg:"#e0f4ef", hsn:"4202"},
+  {id:"phone", name:"Bike mobile holder", desc:"Handlebar mount, anti-shake, fits all phones", price:699, emoji:"📱", bg:"#fff1cc", hsn:"8714"},
+  {id:"charger", name:"Waterproof USB charger", desc:"Fast charging, handlebar mount, on/off switch", price:549, emoji:"🔌", bg:"#fbe3ea", hsn:"8504"},
+  {id:"lube", name:"Chain lube spray", desc:"Cleans and protects the chain, 150 ml", price:399, emoji:"🧴", bg:"#e6f5dc", hsn:"3403"}
 ];
 const BY_ID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
-const CARS = [["creta","Hyundai Creta"],["swift","Maruti Suzuki Swift"],["nexon","Tata Nexon"],["city","Honda City"],["baleno","Maruti Suzuki Baleno"],["xuv","Mahindra XUV700"],["innova","Toyota Innova"],["venue","Hyundai Venue"],["seltos","Kia Seltos"]];
+const BIKES = [["classic","Royal Enfield Classic 350"],["himalayan","Royal Enfield Himalayan"],["pulsar","Bajaj Pulsar NS200"],["apache","TVS Apache RTR 160"],["splendor","Hero Splendor Plus"],["activa","Honda Activa"],["shine","Honda Shine"],["r15","Yamaha R15"],["duke","KTM Duke 390"]];
 const FREE_DELIVERY = 999, DELIVERY = 99;
 
 const $ = id => document.getElementById(id);
@@ -308,18 +308,18 @@ const say = (text, opts, delay) => bot(() => msg("in", fmt(text), opts), delay);
 
 function user(text) { msg("out", esc(text)); handle(text); }
 
-const MAIN_BTNS = () => [["Browse catalog"], ["Seat covers for my car"], ["Talk to a person"]];
+const MAIN_BTNS = () => [["Browse catalog"], ["Seat covers for my bike"], ["Talk to a person"]];
 
 function welcome() {
-  say("Hi 👋 I'm *Neo AI*, Neomoto's AI shopping assistant.\n\nI can help you find car accessories, place an order and pay, all right here on WhatsApp. I reply in English, हिंदी or ಕನ್ನಡ.\n\nWhat would you like to do?", {buttons: MAIN_BTNS()}, 1300);
-  bot(() => chip("Tip: tap a button or type a message, for example <b>seat covers for Creta</b>"), 400);
+  say("Hi 👋 I'm *Neo AI*, Neomoto's AI shopping assistant.\n\nI can help you find bike accessories, place an order and pay, all right here on WhatsApp. I reply in English, हिंदी or ಕನ್ನಡ.\n\nWhat would you like to do?", {buttons: MAIN_BTNS()}, 1300);
+  bot(() => chip("Tip: tap a button or type a message, for example <b>seat cover for Pulsar</b>"), 400);
 }
 
 function catalogCard(text) {
   say(text, {}, 800);
   bot(() => msg("in",
     '<div class="grid4">' + PRODUCTS.slice(0, 4).map(p => `<div style="background:${p.bg}">${p.emoji}</div>`).join("") + "</div>" +
-    `<div class="txt"><b>Neomoto catalog</b><div class="muted">${PRODUCTS.length} items · car accessories</div></div>`,
+    `<div class="txt"><b>Neomoto catalog</b><div class="muted">${PRODUCTS.length} items · bike accessories</div></div>`,
     {cls: "card", buttons: [["View items", () => openCatalog(), ICON.list]]}), 700);
 }
 
@@ -332,15 +332,15 @@ function productCard(ids, title, text) {
     {cls: "card", buttons: [[ps.length === 1 ? "View item" : "View items", () => openCatalog(ids), ICON.list]]}), 1000);
 }
 
-function askCar() {
-  say("Sure! Our seat covers and floor mats are cut for each car model, so they fit like the original. 🚗\n\nWhich car do you drive? Tap one or type the model.",
-    {buttons: [["Hyundai Creta"], ["Maruti Suzuki Swift"], ["Tata Nexon"]]});
+function askBike() {
+  say("Sure! Our seat covers and crash guards are made for each bike model, so they fit like the original. 🏍️\n\nWhich bike do you ride? Tap one or type the model.",
+    {buttons: [["Royal Enfield Classic 350"], ["Bajaj Pulsar NS200"], ["Honda Activa"]]});
 }
 
 function fitted(name) {
-  state.car = name;
-  say(`Great choice. Here are the seat covers and floor mats made for the *${name}*. Both are in stock at our Bengaluru store.`, {}, 1000);
-  productCard(["seat", "mats"], "Fits your " + name, "Seat covers " + rupees(BY_ID.seat.price) + " · Floor mats " + rupees(BY_ID.mats.price) + "\nAdd both and delivery is free.");
+  state.bike = name;
+  say(`Great choice. Here are the seat cover and crash guard made for the *${name}*. Both are in stock at our Bengaluru store.`, {}, 1000);
+  productCard(["seat", "guard"], "Fits your " + name, "Seat cover " + rupees(BY_ID.seat.price) + " · Crash guard " + rupees(BY_ID.guard.price) + "\nAdd both and delivery is free.");
 }
 
 function handover() {
@@ -359,21 +359,21 @@ function handle(text) {
   const s = text.toLowerCase();
   if (/[ऀ-ॿ]/.test(text)) return say("नमस्ते 🙏 मैं *Neo AI* हूँ, Neomoto का AI assistant। आप यहीं products देख सकते हैं, order कर सकते हैं और WhatsApp पर ही pay कर सकते हैं।\n\n(Demo में बाकी बातचीत English में है। Live version में Neo AI पूरी बातचीत हिंदी में करता है।)", {buttons: [["Catalog देखें", () => { msg("out", "Catalog देखें"); catalogCard("ये रहा हमारा catalog 👇"); }]]});
   if (/[ಀ-೿]/.test(text)) return say("ನಮಸ್ಕಾರ 🙏 ನಾನು *Neo AI*, Neomoto ದ AI ಸಹಾಯಕ. ಇಲ್ಲೇ products ನೋಡಬಹುದು, order ಮಾಡಬಹುದು ಮತ್ತು WhatsApp ನಲ್ಲೇ pay ಮಾಡಬಹುದು.\n\n(Demo ದಲ್ಲಿ ಉಳಿದ ಸಂಭಾಷಣೆ English ನಲ್ಲಿದೆ. Live version ನಲ್ಲಿ Neo AI ಪೂರ್ತಿ ಕನ್ನಡದಲ್ಲೇ ಮಾತಾಡುತ್ತೆ.)", {buttons: [["Catalog ನೋಡಿ", () => { msg("out", "Catalog ನೋಡಿ"); catalogCard("ಇಲ್ಲಿದೆ ನಮ್ಮ catalog 👇"); }]]});
-  const car = CARS.find(([k]) => s.includes(k));
-  if (car) return fitted(car[1]);
+  const bike = BIKES.find(([k]) => s.includes(k));
+  if (bike) return fitted(bike[1]);
   if (/human|person|agent|staff|someone|call me|talk|team|manager/.test(s)) return handover();
   if (/order|status|track|where is/.test(s)) return orderStatus();
-  if (/seat|cover/.test(s)) return askCar();
-  if (/\bmats?\b|floor/.test(s)) { say("Our 7D floor mats are waterproof and cut for your car model."); return productCard(["mats"], BY_ID.mats.name, BY_ID.mats.desc); }
-  if (/dash ?cam|camera/.test(s)) return productCard(["cam"], BY_ID.cam.name, BY_ID.cam.desc);
-  if (/vacuum|clean/.test(s)) return productCard(["vac", "kit"], "Keep your car clean", "Cordless vacuum and a full microfiber kit.");
-  if (/phone|holder|mount/.test(s)) return productCard(["phone"], BY_ID.phone.name, BY_ID.phone.desc);
+  if (/seat|cover|crash|guard/.test(s)) return askBike();
+  if (/fog|light|lamp|\bled\b/.test(s)) return productCard(["fog"], BY_ID.fog.name, BY_ID.fog.desc);
+  if (/tank|bag|luggage/.test(s)) return productCard(["tank"], BY_ID.tank.name, BY_ID.tank.desc);
+  if (/chain|lube|clean/.test(s)) return productCard(["lube"], BY_ID.lube.name, BY_ID.lube.desc);
+  if (/phone|mobile|holder|mount|charger|usb/.test(s)) return productCard(["phone", "charger"], "Phone holder and charger", "A handlebar mount and a waterproof USB charger, for navigation on the go.");
   if (/deliver|shipping|ship|dispatch|courier/.test(s)) return say(`🚚 *Delivery* (sample policy)\nBengaluru: 1–2 days\nRest of Karnataka: 3–5 days\nFree delivery on orders above ${rupees(FREE_DELIVERY)}, otherwise ${rupees(DELIVERY)}.\n\nIn the live version, I answer from Neomoto's own policies.`, {buttons: [["Browse catalog"]]});
-  if (/return|refund|warranty|exchange|replace|damaged/.test(s)) return say("↩️ *Returns and warranty* (sample policy)\nUnused items can be returned within 7 days.\nSeat covers have a 1-year warranty on stitching.\n\nFor a return or a warranty claim, I'll connect you to our team.", {buttons: [["Talk to a person"], ["Browse catalog"]]});
+  if (/return|refund|warranty|exchange|replace|damaged/.test(s)) return say("↩️ *Returns and warranty* (sample policy)\nUnused items can be returned within 7 days.\nCrash guards have a 1-year warranty against rust.\n\nFor a return or a warranty claim, I'll connect you to our team.", {buttons: [["Talk to a person"], ["Browse catalog"]]});
   if (/catalog|catalogue|product|browse|shop|menu|buy|items|accessor|price|cost|how much|rate/.test(s)) return catalogCard("Here's our catalog 👇 Tap *View items*, add what you like to the cart and place the order right here.");
   if (/thank|thx|\bty\b|great|super|nice|ok(ay)?\b/.test(s)) return say("You're welcome! 😊 Anything else I can help with?", {buttons: MAIN_BTNS()});
   if (/^(hi+|hey|hello|helo|namaste|namaskara|start|good (morning|afternoon|evening))\b/.test(s)) return welcome();
-  say("I'm Neo AI in demo mode, so I only know a few things here. In the live version I'm trained on all of Neomoto's products, prices and policies.\n\nTry asking about seat covers, floor mats, delivery, returns or your order.", {buttons: MAIN_BTNS()});
+  say("I'm Neo AI in demo mode, so I only know a few things here. In the live version I'm trained on all of Neomoto's products, prices and policies.\n\nTry asking about seat covers, crash guards, fog lights, delivery, returns or your order.", {buttons: MAIN_BTNS()});
 }
 
 /* ---------- catalog and cart ---------- */
@@ -386,7 +386,7 @@ function stepper(p) {
   return `<div class="step"><button type="button" data-dec="${p.id}" aria-label="Remove one">−</button><output>${q}</output><button type="button" data-add="${p.id}" aria-label="Add one">+</button></div>`;
 }
 function prodRow(p, readonly, q) {
-  const fit = p.model ? `<p class="fit">${state.car ? "Fits your " + esc(state.car) : "Custom fit for your car model"}</p>` : "";
+  const fit = p.model ? `<p class="fit">${state.bike ? "Fits your " + esc(state.bike) : "Made for your bike model"}</p>` : "";
   return `<div class="prod"><div class="tile" style="background:${p.bg}">${p.emoji}</div><div class="info"><b>${esc(p.name)}</b><p>${esc(p.desc)}</p>${fit}<span>${rupees(p.price)}</span></div>${readonly ? `<span>Qty ${q}</span>` : stepper(p)}</div>`;
 }
 
@@ -397,7 +397,7 @@ function openCatalog(ids) {
 }
 function renderCatalog() {
   const list = state.filter ? state.filter.map(id => BY_ID[id]) : PRODUCTS;
-  $("catBody").innerHTML = (state.filter ? `<div class="filter">Showing ${list.length} item${list.length > 1 ? "s" : ""}${state.car ? " for your " + esc(state.car) : ""}</div>` : "")
+  $("catBody").innerHTML = (state.filter ? `<div class="filter">Showing ${list.length} item${list.length > 1 ? "s" : ""}${state.bike ? " for your " + esc(state.bike) : ""}</div>` : "")
     + list.map(p => prodRow(p)).join("")
     + (state.filter ? '<button type="button" class="ghost" id="seeAll">See all items</button>' : "");
   const n = cartCount();
@@ -506,7 +506,7 @@ function invoiceHTML(o) {
   console.assert(sum("taxable") + sum("cgst") + sum("sgst") === o.total * 100, "invoice totals must add up");
   const date = new Date().toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"});
   return `<div class="inv">
-    <div class="top"><div><div class="brand">NEOMOTO</div>Car accessories · Bengaluru, Karnataka<br>GSTIN: 29ABCDE1234F1Z5 (sample)</div>
+    <div class="top"><div><div class="brand">NEOMOTO</div>Bike accessories · Bengaluru, Karnataka<br>GSTIN: 29ABCDE1234F1Z5 (sample)</div>
       <div class="title"><b>TAX INVOICE</b>No. ${o.invoiceNo}<br>Date: ${date}</div></div>
     <div class="parties"><div><b>Bill to</b><br>WhatsApp customer<br>+91 98••• ••210<br>Bengaluru, Karnataka</div>
       <div><b>Order</b><br>#${o.id}<br>Place of supply: Karnataka (29)<br>Paid via Razorpay (${o.method})</div></div>
@@ -537,7 +537,7 @@ $("form").onsubmit = e => {
 
 function start() {
   epoch++; queue = Promise.resolve();
-  state = {cart: {}, orders: [], orderNo: 1043, lastSide: null, car: null, filter: null, paying: false};
+  state = {cart: {}, orders: [], orderNo: 1043, lastSide: null, bike: null, filter: null, paying: false};
   chat.innerHTML = "";
   ["catSheet", "cartSheet", "paySheet", "viewer"].forEach(close);
   chip("Today");
